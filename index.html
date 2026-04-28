@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Kak Inah ❤️</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: black; color: white;
+            font-family: 'Arial', sans-serif; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Overlay Awal */
+        #overlay-start {
+            position: fixed; z-index: 999; width: 100%; height: 100%;
+            background: black; display: flex; justify-content: center; align-items: center;
+        }
+        #btn-start {
+            padding: 15px 30px; font-size: 1.2rem; background: #ff69b4;
+            color: white; border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 0 20px #ff69b4;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; }
+        #matrix { z-index: 1; }
+        #canvas-stars { z-index: 200; pointer-events: none; } /* Di atas segalanya */
+
+        #ui-layer { position: relative; z-index: 10; text-align: center; }
+        .message {
+            font-size: 4rem; font-weight: bold; color: #ff69b4;
+            text-shadow: 0 0 15px #ff69b4; display: none;
+        }
+
+        /* Surat */
+        #envelope-wrapper {
+            display: none; position: absolute; z-index: 50; cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+        .card-envelope {
+            width: 180px; height: 240px; background: white;
+            border-radius: 10px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; border: 5px solid #ff69b4;
+        }
+
+        /* Foto Hati */
+        #photo-container { position: absolute; width: 100%; height: 100%; z-index: 20; }
+        .photo {
+            position: absolute; width: 80px; height: 100px;
+            border: 3px solid white; box-shadow: 0 5px 15px rgba(240, 101, 219, 0.8);
+            background-size: cover; background-position: center;
+            left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0);
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+        }
+
+        /* Halaman Akhir */
+        #final-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(224, 212, 222, 0.95); z-index: 150;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 1s;
+        }
+        #final-card {
+            background: rgba(255, 255, 255, 0.95); color: #d63384;
+            padding: 25px; border-radius: 20px; text-align: center;
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.7);
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            margin-bottom: 20px; animation: slideUpFinal 1s forwards;
+        }
+        #birthday-cake { width: 120px; height: auto; }
+
+        /* Kotak Kado */
+        #gift-box {
+            width: 100px; cursor: pointer; transition: 0.3s;
+            animation: bounce 2s infinite; z-index: 160;
+        }
+
+        @keyframes slideUpFinal {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay-start"><button id="btn-start">Klik untuk Mulai ❤️</button></div>
+
+<canvas id="matrix"></canvas>
+<canvas id="canvas-stars"></canvas>
+
+<div id="ui-layer"><div id="display-text" class="message"></div></div>
+
+<div id="envelope-wrapper">
+    <div class="card-envelope">
+        <div style="font-size: 4rem;">💌</div>
+        <div style="color: #ff69b4; font-weight: bold; margin-top: 10px;">BUKA SURAT</div>
+    </div>
+</div>
+
+<div id="photo-container"></div>
+
+<div id="final-page">
+    <div id="final-card">
+        <p style="font-weight:bold; margin:0;">your birtday your birtday your birtday ,happy birtday happy birtday happy birtday happy birtday❤️
+            <br> Stay happy❤️</p>
+        <img src="bolo tema BTS.png" alt="Kue" id="birthday-cake">
+    </div>
+    <img src="kado.jpg" alt="Kado" id="gift-box">
+    <p id="gift-hint" style="color:#ff69b4; font-size: 0.8rem; margin-top: 10px;">Klik kadonya!</p>
+</div>
+
+<audio id="myAudio"><source src="birtday audio2.mpeg" type="audio/mpeg"></audio>
+
+<script>
+    const photos = ['kinah.jpg', 'kinah2.jpg', 'kinah.jpg', 'kinah2.jpg', 'JIMIN.jpg', 'download (7).jpg',
+        'kinah.jpg', 'kinah2.jpg', 'kinah.jpg', 'kinah2.jpg', 'jhope.jpg', 'download (6).jpg',
+        'kinah.jpg', 'kinah2.jpg', 'kinah.jpg', 'kinah2.jpg', 'Namjoon.jpg',  'jhope.jpg',
+        'kinah.jpg', 'kinah2.jpg', 'kinah.jpg', 'kinah2.jpg', 'taehyung.jpg',  'JIMIN.jpg',
+        'kinah.jpg', 'kinah2.jpg', 'kinah.jpg', 'kinah2.jpg', 'jeon jungkook.jpg' , 'jhope.jpg' , 'kinah2.jpg'];
+    
+    const canvasM = document.getElementById("matrix");
+    const ctxM = canvasM.getContext("2d");
+    const canvasS = document.getElementById("canvas-stars");
+    const ctxS = canvasS.getContext("2d");
+    const audio = document.getElementById("myAudio");
+    const displayText = document.getElementById("display-text");
+
+    function resize() {
+        canvasM.width = canvasS.width = window.innerWidth;
+        canvasM.height = canvasS.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Matrix
+    const drops = Array(Math.floor(canvasM.width/16)).fill(1);
+    function drawMatrix() {
+        ctxM.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctxM.fillRect(0, 0, canvasM.width, canvasM.height);
+        ctxM.fillStyle = "#ff69b4";
+        ctxM.font = "15px monospace";
+        drops.forEach((y, i) => {
+            ctxM.fillText(Math.floor(Math.random()*2), i * 16, y * 16);
+            if (y * 16 > canvasM.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        });
+    }
+    let matrixInt = setInterval(drawMatrix, 35);
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+        document.getElementById("overlay-start").style.display = "none";
+        audio.play();
+        runSequence();
+    });
+
+    async function runSequence() {
+        displayText.style.display = "block";
+        const seq = ["3","2","1","HAPPY","BIRTHDAY","TO","KAK INAH"];
+        for (let t of seq) {
+            displayText.innerText = t;
+            await new Promise(r => setTimeout(r, 1000));
+        }
+        displayText.style.display = "none";
+        document.getElementById("envelope-wrapper").style.display = "block";
+    }
+
+    document.getElementById("envelope-wrapper").addEventListener("click", function() {
+        this.style.display = "none";
+        clearInterval(matrixInt);
+        ctxM.clearRect(0,0, canvasM.width, canvasM.height);
+        showHeartGallery();
+    });
+
+    function showHeartGallery() {
+        photos.forEach((src, i) => {
+            const img = document.createElement("div");
+            img.className = "photo";
+            img.style.backgroundImage = `url('${src}')`;
+            document.getElementById("photo-container").appendChild(img);
+            setTimeout(() => {
+                const t = (i / photos.length) * (2 * Math.PI);
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                img.style.transform = `translate(calc(-50% + ${x * 11}px), calc(-50% + ${y * 11}px)) scale(1)`;
+                img.style.opacity = "1";
+                if (i === photos.length - 1) setTimeout(transitionToFinal, 3000);
+            }, i * 300);
+        });
+    }
+
+    function transitionToFinal() {
+        const pc = document.getElementById("photo-container");
+        pc.style.transition = "opacity 1s";
+        pc.style.opacity = "0";
+        setTimeout(() => {
+            pc.style.display = "none";
+            document.getElementById("final-page").style.display = "flex";
+            setTimeout(() => document.getElementById("final-page").style.opacity = "1", 50);
+        }, 1000);
+    }
+
+    // --- LOGIKA BINTANG DIPERBAIKI ---
+    let particles = [];
+    function createParticles() {
+        for (let i = 0; i < 150; i++) {
+            particles.push({
+                x: canvasS.width / 2,
+                y: canvasS.height / 2 + 100, // Dekat posisi kado
+                vx: (Math.random() - 0.5) * 15,
+                vy: (Math.random() - 0.5) * 15 - 5,
+                size: Math.random() * 4 + 1,
+                color: `hsl(${Math.random() * 360}, 100%, 80%)`,
+                alpha: 1
+            });
+        }
+        animateParticles();
+    }
+
+    function animateParticles() {
+        ctxS.clearRect(0, 0, canvasS.width, canvasS.height);
+        particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.1; // Gravitasi sedikit
+            p.alpha -= 0.008;
+            
+            ctxS.globalAlpha = p.alpha;
+            ctxS.fillStyle = p.color;
+            ctxS.beginPath();
+            ctxS.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctxS.fill();
+
+            if (p.alpha <= 0) particles.splice(i, 1);
+        });
+
+        if (particles.length > 0) {
+            requestAnimationFrame(animateParticles);
+        }
+    }
+
+    document.getElementById("gift-box").addEventListener("click", function() {
+        this.style.visibility = "hidden"; // Sembunyi tapi tetap di sana agar posisi tak goyang
+        document.getElementById("gift-hint").style.display = "none";
+        createParticles();
+    });
+</script>
+</body>
+</html>
